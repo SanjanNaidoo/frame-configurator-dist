@@ -2,8 +2,8 @@
 
 (() => {
 'use strict';
-const STYLES = "/* Picframing configurator — warm, print-shop feel. Framebridge-adjacent, not a clone.\n\n   The palette is the site's own, sampled from picframing.co.za as it renders:\n   #F5F2EE is its background (40% of the page), #2B5672 its heading and link\n   blue, #141414 its text. Anything here that looks like a near-white or a blue\n   is one of those or derived from it, so the element sits on the page rather\n   than beside it.\n   Lives inside the element's Shadow DOM: nothing here reaches the Wix page, and\n   the page's selectors can't reach in. Inherited properties (font, colour) still\n   flow through the host, which is why .fc sets all of them explicitly. */\n\n:host {\n  display: block;\n  --cream:      #F5F2EE;\n  --cream-deep: #EBE7E1;\n  --ink:        #141414;\n  --ink-soft:   #55524D;\n  --ink-faint:  #857F78;\n  --rule:       #DFDAD3;\n  --accent:     #2B5672;\n  --accent-ink: #1F3E53;\n  --warn-bg:    #FBF0DC;\n  --warn-ink:   #7A5A17;\n  --err-bg:     #F9E7E4;\n  --err-ink:    #8A3A2E;\n  --ok-bg:      #E6EFE4;\n  --ok-ink:     #2E5A2B;\n  --serif: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  --sans: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Inter, Helvetica, Arial, sans-serif;\n}\n\n*, *::before, *::after { box-sizing: border-box; }\n/* Must beat the display:flex/grid rules below, or hidden panels still show. */\n[hidden] { display: none !important; }\n/* Everything inherits from here, not from the Wix page around us. */\n.fc {\n  container: fc / inline-size;\n  background: var(--cream);\n  color: var(--ink);\n  font-family: var(--sans);\n  font-size: 15px;\n  font-weight: 400;\n  line-height: 1.55;\n  letter-spacing: normal;\n  text-align: left;\n  -webkit-font-smoothing: antialiased;\n}\n\n.wrap { max-width: 1180px; margin: 0 auto; padding: 48px 28px 80px; }\n.wrap--narrow { max-width: 640px; padding-bottom: 40px; }\n\n.display {\n  font-family: var(--serif);\n  font-weight: 700;\n  font-size: clamp(30px, 4.2cqi, 46px);\n  line-height: 1.12;\n  letter-spacing: -0.01em;\n  margin: 0 0 32px;\n  text-align: center;\n}\n.display--sm { font-size: clamp(24px, 3cqi, 30px); text-align: left; margin: 4px 0 28px; }\n.lede { font-size: 17px; color: var(--ink-soft); margin: 0 0 28px; }\n\n.banner {\n  background: var(--warn-bg);\n  color: var(--warn-ink);\n  padding: 10px 20px;\n  font-size: 13px;\n  text-align: center;\n  border-bottom: 1px solid #E8D9B4;\n}\n.banner strong { font-weight: 700; }\n.banner span { opacity: 0.85; }\n\n/* ---------------- router ---------------- */\n.router-cols {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 40px;\n  margin-bottom: 34px;\n  align-items: start;\n}\n.router-head { font-family: var(--serif); font-size: 21px; margin: 0 0 6px; font-weight: 700; }\n.router-blurb { margin: 0; color: var(--ink-soft); font-size: 14px; }\n\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }\n.tiles--muted { margin-top: 18px; opacity: 0.92; }\n\n.tile {\n  border: 1px solid var(--rule);\n  background: #fff;\n  padding: 0;\n  text-align: left;\n  cursor: pointer;\n  font: inherit;\n  color: inherit;\n  transition: border-color .15s, transform .15s, box-shadow .15s;\n  display: flex;\n  flex-direction: column;\n}\n.tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30,27,24,.08); }\n/* Each tile shows a small framed thing, in one of the shop's real mouldings. */\n.tile-art {\n  /* Square, to match the photographs. Any other shape crops them, and these are\n     room shots where the frame hangs high — the top goes first. */\n  aspect-ratio: 1;\n  background: var(--cream-deep);\n  display: grid;\n  place-items: center;\n  overflow: hidden;\n  position: relative;\n}\n/* Covers the drawing when the shop has a photograph of that kind of work. */\n.tile-photo {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}\n.tile-frame {\n  display: block;\n  width: 62%;\n  padding: 7px;\n  background-color: var(--ink);\n  /* Tiled at the width of the frame edge, not stretched to the whole tile:\n     at full height a 288px strip shows one corner of itself and nothing else. */\n  background-size: auto 11px;\n  background-repeat: repeat;\n  box-shadow: 0 4px 14px rgba(30,27,24,.18);\n}\n.tile-mount { display: block; background: #FAF8F5; padding: 9%; }\n.tile-mount svg { display: block; width: 100%; height: auto; }\n.tile:hover .tile-frame { box-shadow: 0 7px 20px rgba(30,27,24,.26); }\n.tile-body, .tile-name, .tile-blurb, .tile-flag { display: block; }\n.tile-body { padding: 14px 16px 18px; }\n.tile-name { font-family: var(--serif); font-size: 17px; font-weight: 700; margin: 0 0 4px; }\n.tile--quotable .tile-name { color: var(--accent-ink); }\n.tile-blurb { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }\n.tile-flag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin-top: 8px; }\n\n.router-foot { text-align: center; margin-top: 40px; color: var(--ink-soft); }\n.link { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }\n.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }\n.back-link { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 15px; color: var(--ink-faint); cursor: pointer; margin-bottom: 16px; }\n.back-link:hover { color: var(--ink); }\n\n/* ---------------- config layout ---------------- */\n.config-shell {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 400px;\n  gap: 56px;\n  max-width: 1180px;\n  margin: 0 auto;\n  padding: 40px 28px 96px;\n  align-items: start;\n}\n.steps { min-width: 0; }\n.step { border-top: 1px solid var(--rule); padding: 26px 0 6px; }\n.step:first-of-type { border-top: 0; padding-top: 0; }\n.step-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }\n.step-num {\n  font-family: var(--serif); font-size: 13px; width: 24px; height: 24px;\n  border: 1px solid var(--rule); border-radius: 50%;\n  display: grid; place-items: center; color: var(--ink-faint); flex: none;\n}\n.step-head h2 { font-family: var(--serif); font-size: 20px; margin: 0; font-weight: 700; }\n.step-note { margin: -6px 0 14px 36px; font-size: 13px; color: var(--ink-soft); }\n.sub-label { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); margin: 22px 0 8px; }\n\n/* dropzone */\n.dropzone {\n  border: 1.5px dashed var(--rule); background: #fff;\n  padding: 40px 24px; text-align: center; cursor: pointer;\n  transition: border-color .15s, background .15s;\n}\n.dropzone:hover, .dropzone.is-over { border-color: var(--accent); background: #fff; }\n.dz-icon { font-size: 22px; color: var(--accent); margin-bottom: 8px; }\n.dz-title { margin: 0 0 4px; font-size: 15px; }\n.dz-sub { margin: 0; font-size: 13px; color: var(--ink-faint); }\n\n.filemeta { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--rule); padding: 12px; }\n.filemeta img { width: 66px; height: 66px; object-fit: cover; flex: none; background: var(--cream-deep); }\n.fm-name { margin: 0 0 2px; font-size: 14px; font-weight: 600; word-break: break-all; }\n.fm-dims { margin: 0 0 4px; font-size: 13px; color: var(--ink-soft); }\n#btn-replace { margin-top: 6px; padding: 8px 18px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid var(--rule); background: #fff; }\n#btn-replace:hover { background: var(--cream-deep); }\n\n/* option grids */\n.opt-grid { display: grid; gap: 10px; }\n.opt-grid--sizes { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }\n.opt-grid--swatch { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }\n\n.opt {\n  border: 1px solid var(--rule); background: #fff; cursor: pointer;\n  font: inherit; color: inherit; text-align: left; padding: 10px 12px;\n  transition: border-color .12s, box-shadow .12s;\n}\n.opt:hover { border-color: var(--ink-faint); }\n.opt[aria-pressed=\"true\"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }\n.opt:disabled { opacity: .38; cursor: not-allowed; }\n.opt-name { display: block; font-size: 13px; font-weight: 600; }\n.opt-meta { display: block; font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }\n.opt-meta--warn { color: var(--warn-ink); }\n\n.swatch { width: 100%; aspect-ratio: 2.6/1; border: 1px solid rgba(30,27,24,.14); margin-bottom: 7px; display: block; }\n\n/* option list rows */\n.opt-list { display: flex; flex-direction: column; gap: 8px; }\n.opt-row {\n  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;\n  border: 1px solid var(--rule); background: #fff; padding: 11px 14px;\n  cursor: pointer; font: inherit; color: inherit; text-align: left; width: 100%;\n  transition: border-color .12s, box-shadow .12s;\n}\n.opt-row:hover { border-color: var(--ink-faint); }\n.opt-row[aria-pressed=\"true\"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }\n.opt-row-main { min-width: 0; }\n.opt-row-name { display: block; font-size: 14px; font-weight: 600; }\n.opt-row-desc { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }\n.opt-row-price { font-size: 13px; color: var(--ink-faint); white-space: nowrap; flex: none; }\n\n/* segmented */\n.seg { display: inline-flex; border: 1px solid var(--rule); background: #fff; margin-bottom: 16px; }\n.seg button {\n  border: 0; background: none; font: inherit; font-size: 13.5px; padding: 9px 18px;\n  cursor: pointer; color: var(--ink-soft); border-right: 1px solid var(--rule);\n}\n.seg button:last-child { border-right: 0; }\n.seg button[aria-pressed=\"true\"] { background: var(--accent); color: #fff; font-weight: 600; }\n\n.slider-row { display: flex; align-items: center; gap: 14px; margin: 20px 0 6px; font-size: 13.5px; }\n.slider-row label { color: var(--ink-soft); flex: none; }\n.slider-row input { flex: 1; accent-color: var(--accent); }\n.slider-row output { font-variant-numeric: tabular-nums; color: var(--ink); flex: none; width: 56px; }\n\n.check { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; margin-top: 12px; cursor: pointer; }\n.check input { margin-top: 3px; accent-color: var(--accent); }\n.check em { color: var(--ink-faint); font-style: normal; }\n\n/* ---------------- preview ---------------- */\n.panel-sticky { position: sticky; top: 28px; }\n.preview-stage {\n  background: var(--cream-deep);\n  border: 1px solid var(--rule);\n  height: 340px;\n  display: grid; place-items: center;\n  padding: 24px;\n  overflow: hidden;\n}\n.pv-frame { position: relative; box-shadow: 0 10px 30px rgba(30,27,24,.22); background: #C9A227; }\n.pv-mat, .pv-mat2, .pv-art { position: absolute; }\n.pv-mat { background: #EFEAE2; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }\n.pv-mat2 { background: #EFEAE2; }\n.pv-art {\n  background-color: #D5D1CA;\n  background-repeat: no-repeat;\n  box-shadow: 0 0 0 1px rgba(0,0,0,.10), 2px 2px 6px rgba(0,0,0,.14);\n  display: grid; place-items: center;\n}\n.pv-empty { font-size: 11px; color: rgba(30,27,24,.4); letter-spacing: .04em; }\n\n.pv-art.is-croppable { cursor: grab; touch-action: none; }\n.pv-art.is-dragging { cursor: grabbing; }\n\n.crop-controls { margin-top: 12px; }\n.crop-hint { margin: 0 0 6px; font-size: 12px; color: var(--ink-faint); text-align: center; }\n.crop-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }\n.crop-row label { color: var(--ink-soft); flex: none; }\n.crop-row input { flex: 1; accent-color: var(--accent); }\n\n.dims-caption { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 22px; font-variant-numeric: tabular-nums; }\n\n/* Narrow layouts. placePreview() in element.js moves the preview up under the\n   title, so a phone sees it before step 1 instead of after step 5. The stage\n   then pins itself to the top of the screen while the steps scroll past, and\n   lets go where the steps end, so it never sits over the price or the contact\n   form. The wrapper steps aside (display: contents) so the stage is held by\n   the whole steps column rather than by the wrapper's own height. Shorter than\n   on desktop, to leave a phone room for the step it is showing. */\n.steps > .preview { display: contents; }\n.steps > .preview > .preview-stage {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  height: 230px;\n  height: clamp(190px, 34svh, 300px);\n  padding: 14px;\n  box-shadow: 0 10px 16px -14px rgba(30,27,24,.45);\n}\n\n/* ---------------- quote ---------------- */\n.quote { border: 1px solid var(--rule); background: #fff; padding: 20px; }\n.quote-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }\n.quote-label { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); }\n.quote-amount { font-family: var(--serif); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }\n.quote-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-faint); }\n\n.alerts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }\n.alert { font-size: 13px; padding: 10px 12px; line-height: 1.45; }\n.alert--warn { background: var(--warn-bg); color: var(--warn-ink); }\n.alert--err { background: var(--err-bg); color: var(--err-ink); }\n\n.breakdown-toggle {\n  background: none; border: 0; padding: 0; font: inherit; font-size: 13px;\n  color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px;\n  cursor: pointer; margin-top: 14px;\n}\n.breakdown { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }\n.bd-group { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); margin: 10px 0 4px; }\n.bd-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 2px 0; }\n.bd-row span:last-child { font-variant-numeric: tabular-nums; flex: none; }\n.bd-detail { font-size: 11.5px; color: var(--ink-faint); }\n.bd-total { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-top: 1px solid var(--rule); margin-top: 10px; padding-top: 10px; }\n.bd-total--big { font-weight: 700; font-size: 15px; border: 0; padding-top: 2px; }\n\n.cta {\n  display: block; width: 100%; margin-top: 18px;\n  background: var(--accent); color: #fff; border: 1px solid var(--accent);\n  font: inherit; font-size: 15px; font-weight: 600; padding: 13px; cursor: pointer;\n  text-align: center; text-decoration: none;\n  transition: background .15s;\n}\n.cta:hover { background: var(--accent-ink); }\n.cta:disabled { background: var(--rule); border-color: var(--rule); color: var(--ink-faint); cursor: not-allowed; }\n.cta--inline { display: inline-block; width: auto; padding: 13px 28px; margin: 0; }\n.cta--pay { margin-top: 10px; background: var(--ok-ink); border-color: var(--ok-ink); }\n.cta--pay:hover { background: #24471F; border-color: #24471F; }\n.cta--ghost { background: none; color: var(--accent-ink); border-color: var(--rule); }\n.cta--ghost:hover { background: var(--cream-deep); }\n\n.quote-foot { font-size: 12px; color: var(--ink-faint); margin: 12px 0 0; line-height: 1.5; }\n/* Two paragraphs of lane copy, so the last one should not push the buttons down. */\n#consult-body .lede:last-child { margin-bottom: 0; }\n.consult-actions { display: flex; gap: 14px; flex-wrap: wrap; margin: 20px 0 24px; }\n/* Ian asked for the two contact buttons beside each other as symbols rather\n   than labelled buttons. Both carry an aria-label and a title, and the number\n   itself moved into the line below, so nothing is only an icon. WhatsApp keeps\n   its own green because that is what makes it recognisable at a glance. */\n.icon-btn {\n  display: inline-flex; align-items: center; justify-content: center;\n  width: 52px; height: 52px; flex: none;\n  background: var(--accent); color: #fff;\n  border: 1px solid var(--accent); border-radius: 50%;\n  text-decoration: none; transition: background .15s, border-color .15s;\n}\n.icon-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }\n.icon-btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); }\n.icon-btn--wa { background: #25D366; border-color: #25D366; }\n.icon-btn--wa:hover { background: #1DB954; border-color: #1DB954; }\n\n/* Responds to the element's own width, not the viewport's: inside a Wix page\n   the configurator can be much narrower than the screen. */\n@container fc (max-width: 940px) {\n  .config-shell { grid-template-columns: 1fr; gap: 32px; }\n  .panel-sticky { position: static; }\n  .router-cols { grid-template-columns: 1fr; gap: 20px; }\n}\n\n/* Phone. The tiles are square now, so one per row means seven screens of\n   scrolling before the consultation options are even visible — two per row\n   halves that and a photograph is still perfectly legible at half width. */\n@container fc (max-width: 560px) {\n  .wrap { padding: 32px 18px 56px; }\n  .tiles { grid-template-columns: 1fr 1fr; gap: 12px; }\n  .tile-body { padding: 10px 12px 14px; }\n  .tile-name { font-size: 15px; }\n  .tile-blurb { font-size: 12.5px; }\n  .tile-flag { font-size: 10px; }\n  /* An odd tile out would leave a hole beside it, so it takes the whole row,\n     picture on the left at the same size as the pictures above it. */\n  .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }\n  .tiles > .tile:last-child:nth-child(odd) .tile-art { flex: none; width: calc(50% - 6px); }\n  .tiles > .tile:last-child:nth-child(odd) .tile-body { align-self: center; }\n  .jobsheet { height: 700px; }\n}\n\n/* ---------------- element states ---------------- */\n.fc-loading { margin: 0; padding: 72px 24px; text-align: center; color: var(--ink-faint); font-size: 14px; }\n.alert--ok { background: var(--ok-bg); color: var(--ok-ink); }\n.submit-result { margin-top: 12px; }\n\n/* The photo consent sits above the buttons it unlocks, so the reason they are\n   greyed out is read before they are reached. */\n.check--consent {\n  margin: 14px 0 10px;\n  padding: 10px 12px;\n  border: 1px solid var(--rule);\n  border-radius: 8px;\n  background: #fff;\n}\n\n/* Asked for only once the customer has decided to send the quote, so the panel\n   stays a price until then. */\n.contact { margin: 14px 0 4px; }\n.contact-lede { margin: 0 0 10px; font-family: var(--serif); font-size: 17px; }\n.field { display: block; margin-bottom: 10px; }\n.field > span { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }\n.field > span em { color: var(--ink-faint); font-style: normal; }\n.field input, .field textarea {\n  width: 100%;\n  box-sizing: border-box;\n  font: inherit;\n  font-size: 15px;\n  color: var(--ink);\n  padding: 9px 10px;\n  border: 1px solid var(--rule);\n  border-radius: 8px;\n  background: #fff;\n}\n.field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }\n.field textarea { resize: vertical; }\n.field-error { margin: 0 0 8px; font-size: 13px; color: var(--err-ink); }\n\n/* Shown when a rebuild took the photo but kept everything else. */\n.dz-note {\n  margin: 0 0 10px;\n  padding: 10px 12px;\n  border-radius: 8px;\n  background: var(--warn-bg);\n  color: var(--warn-ink);\n  font-size: 13px;\n  line-height: 1.45;\n}\n\n/* The four rails of the preview frame, each carrying a strip of the real\n   moulding photographed by the shop. They are mitred at the corners with a\n   clip path, because a frame whose corners are butt joints doesn't read as a\n   frame. The flat colour stays underneath for mouldings we have no photo of. */\n.pv-rail {\n  position: absolute;\n  background-repeat: repeat;\n  pointer-events: none;\n}\n.pv-rail--top, .pv-rail--bottom { left: 0; right: 0; background-size: auto 100%; }\n.pv-rail--top { top: 0; }\n.pv-rail--bottom { bottom: 0; }\n.pv-rail--left, .pv-rail--right { top: 0; bottom: 0; background-size: 100% auto; }\n.pv-rail--left { left: 0; }\n.pv-rail--right { right: 0; }\n\n/* Sits under a step heading to say what the step is for, when that isn't obvious\n   from the controls — the photo of a piece you're bringing in, for instance. */\n.step-hint { margin: -4px 0 12px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }\n\n/* The workshop view. Plainer than the customer's side on purpose: it is read\n   at a bench, often printed, and never browsed. */\n.shop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }\n.shop-note { color: var(--ink-soft); font-size: 14px; margin: 4px 0 18px; }\n.joblist { display: grid; gap: 8px; }\n.jobrow {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  gap: 4px 16px;\n  width: 100%;\n  text-align: left;\n  font: inherit;\n  color: var(--ink);\n  background: #fff;\n  border: 1px solid var(--rule);\n  border-radius: 8px;\n  padding: 12px 14px;\n  cursor: pointer;\n}\n.jobrow:hover { border-color: var(--accent); }\n.jobrow b { font-weight: 600; }\n.jobrow .meta { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); }\n.jobrow .rush { color: var(--warn-ink); font-weight: 600; }\n.jobsheet { width: 100%; height: 1100px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }\n";
-const TEMPLATE = "<div class=\"fc\">\n  <p id=\"fc-loading\" class=\"fc-loading\">Loading the frame shop…</p>\n\n  <div id=\"placeholder-banner\" class=\"banner\" hidden>\n    <strong id=\"banner-title\">Placeholder pricing.</strong>\n    <span id=\"banner-body\">These are invented numbers so the tool has something to show.</span>\n  </div>\n\n  <!-- ============================ SCOPE ROUTER ============================ -->\n  <section id=\"screen-router\" class=\"screen\" hidden>\n    <div class=\"wrap\">\n      <h1 class=\"display\">Let's frame something special</h1>\n\n      <div class=\"router-cols\">\n        <div class=\"router-col\">\n          <h2 class=\"router-head\">Get a quote online</h2>\n          <p class=\"router-blurb\">For flat, rectangular pieces, get a quote now.</p>\n        </div>\n        <div class=\"router-col\">\n          <h2 class=\"router-head\">Bring it in to us</h2>\n          <p class=\"router-blurb\">For pieces with depth, texture or sentimental value, have each item individually assessed for a considered, custom framing solution.</p>\n        </div>\n      </div>\n\n      <div class=\"tiles\" id=\"tiles-quotable\"></div>\n      <div class=\"tiles tiles--muted\" id=\"tiles-consult\"></div>\n\n      <p class=\"router-foot\">Not sure where to start? <a class=\"link\" href=\"https://www.picframing.co.za/contact\" target=\"_blank\" rel=\"noopener\">Tell us what you have in mind.</a> We'll point you in the right direction.</p>\n    </div>\n  </section>\n\n  <!-- ============================ CONFIGURATOR ============================ -->\n  <section id=\"screen-config\" class=\"screen\" hidden>\n    <div class=\"config-shell\">\n\n      <!-- ---------- left: steps ---------- -->\n      <div class=\"steps\">\n        <button class=\"back-link\" id=\"btn-back\">&larr; Start over</button>\n        <h1 class=\"display display--sm\" id=\"config-title\">Frame your photo</h1>\n\n        <!-- Step 1: upload -->\n        <div class=\"step\" id=\"step-upload\">\n          <div class=\"step-head\"><span class=\"step-num\">1</span><h2 id=\"upload-title\">Your image</h2></div>\n          <p class=\"step-hint\" id=\"upload-hint\" hidden></p>\n          <p class=\"dz-note\" id=\"dz-note\" hidden></p>\n          <div class=\"dropzone\" id=\"dropzone\">\n            <input type=\"file\" id=\"file-input\" accept=\"image/jpeg,image/png,image/webp,image/heic,image/heif\" hidden>\n            <div class=\"dz-inner\">\n              <div class=\"dz-icon\">&#8593;</div>\n              <p class=\"dz-title\">Drop a photo here, or <button class=\"linkbtn\" id=\"btn-browse\">browse</button></p>\n              <p class=\"dz-sub\" id=\"dz-sub\">JPG, PNG, HEIC. We check the resolution before you pay for anything.</p>\n            </div>\n          </div>\n          <div class=\"filemeta\" id=\"filemeta\" hidden>\n            <img id=\"thumb\" alt=\"Your uploaded image\">\n            <div class=\"filemeta-text\">\n              <p class=\"fm-name\" id=\"fm-name\"></p>\n              <p class=\"fm-dims\" id=\"fm-dims\"></p>\n              <button class=\"linkbtn\" id=\"btn-replace\">Replace</button>\n            </div>\n          </div>\n        </div>\n\n        <!-- Step 2: size -->\n        <div class=\"step\" id=\"step-size\">\n          <div class=\"step-head\"><span class=\"step-num\">2</span><h2 id=\"size-title\">Print size</h2></div>\n          <p class=\"step-note\" id=\"size-note\"></p>\n          <div class=\"opt-grid opt-grid--sizes\" id=\"size-options\"></div>\n        </div>\n\n        <!-- Step 3: frame -->\n        <div class=\"step\">\n          <div class=\"step-head\"><span class=\"step-num\">3</span><h2>Frame</h2></div>\n          <div class=\"opt-grid opt-grid--swatch\" id=\"moulding-options\"></div>\n        </div>\n\n        <!-- Step 4: mat -->\n        <div class=\"step\">\n          <div class=\"step-head\"><span class=\"step-num\">4</span><h2>Mat</h2></div>\n          <div class=\"seg\" id=\"mat-style\"></div>\n          <div id=\"mat-detail\" hidden>\n            <div class=\"opt-grid opt-grid--swatch\" id=\"mat1-options\"></div>\n            <div id=\"mat2-block\" hidden>\n              <p class=\"sub-label\">Under mat — the thin line of colour next to your photo</p>\n              <div class=\"opt-grid opt-grid--swatch\" id=\"mat2-options\"></div>\n            </div>\n            <div class=\"slider-row\">\n              <label for=\"border-slider\">Border width</label>\n              <input type=\"range\" id=\"border-slider\" min=\"25\" max=\"120\" step=\"5\">\n              <output id=\"border-out\"></output>\n            </div>\n            <label class=\"check\">\n              <input type=\"checkbox\" id=\"bottom-weight\">\n              <span>Weight the bottom border <em>— an old framing trick; stops it looking like it's sliding down</em></span>\n            </label>\n          </div>\n        </div>\n\n        <!-- Step 5: finishing -->\n        <div class=\"step\">\n          <div class=\"step-head\"><span class=\"step-num\">5</span><h2>Glass &amp; finishing</h2></div>\n          <div class=\"opt-list\" id=\"glazing-options\"></div>\n          <p class=\"sub-label\">Mounting</p>\n          <div class=\"opt-list\" id=\"mounting-options\"></div>\n          <p class=\"sub-label\" id=\"paper-label\">Paper</p>\n          <div class=\"opt-list\" id=\"paper-options\"></div>\n          <p class=\"sub-label\">Getting it to you</p>\n          <div class=\"opt-list\" id=\"delivery-options\"></div>\n          <label class=\"check\" id=\"rush-row\" hidden>\n            <input type=\"checkbox\" id=\"rush-order\">\n            <span id=\"rush-text\"></span>\n          </label>\n        </div>\n      </div>\n\n      <!-- ---------- right: preview + price ---------- -->\n      <aside class=\"panel\">\n        <div class=\"panel-sticky\">\n          <!-- On a narrow layout placePreview() moves this up under the title. -->\n          <div class=\"preview\" id=\"preview\">\n            <div class=\"preview-stage\" id=\"preview-stage\">\n              <div class=\"pv-frame\" id=\"pv-frame\">\n                <div class=\"pv-rail pv-rail--top\" id=\"pv-rail-t\"></div>\n                <div class=\"pv-rail pv-rail--bottom\" id=\"pv-rail-b\"></div>\n                <div class=\"pv-rail pv-rail--left\" id=\"pv-rail-l\"></div>\n                <div class=\"pv-rail pv-rail--right\" id=\"pv-rail-r\"></div>\n                <div class=\"pv-mat\" id=\"pv-mat\">\n                  <div class=\"pv-mat2\" id=\"pv-mat2\">\n                    <div class=\"pv-art\" id=\"pv-art\"><span class=\"pv-empty\">Your photo</span></div>\n                  </div>\n                </div>\n              </div>\n            </div>\n            <div class=\"crop-controls\" id=\"crop-controls\" hidden>\n              <p class=\"crop-hint\">Drag the photo to reposition. Scroll to zoom.</p>\n              <div class=\"crop-row\">\n                <label for=\"crop-zoom\">Zoom</label>\n                <input type=\"range\" id=\"crop-zoom\" min=\"100\" max=\"400\" step=\"1\" value=\"100\">\n                <button class=\"linkbtn\" id=\"btn-crop-reset\">Fit</button>\n              </div>\n            </div>\n            <p class=\"dims-caption\" id=\"dims-caption\"></p>\n          </div>\n\n          <div class=\"quote\" id=\"quote\">\n            <div class=\"quote-head\">\n              <span class=\"quote-label\" id=\"quote-label\">Estimate</span>\n              <span class=\"quote-amount\" id=\"quote-amount\">&mdash;</span>\n            </div>\n            <p class=\"quote-sub\" id=\"quote-sub\"></p>\n            <div class=\"alerts\" id=\"alerts\"></div>\n            <button class=\"breakdown-toggle\" id=\"btn-breakdown\">See the breakdown</button>\n            <div class=\"breakdown\" id=\"breakdown\" hidden></div>\n            <label class=\"check check--consent\" id=\"consent-row\" hidden>\n              <input type=\"checkbox\" id=\"photo-consent\">\n              <span id=\"consent-text\"></span>\n            </label>\n            <div class=\"contact\" id=\"contact-form\" hidden>\n              <p class=\"contact-lede\">Where should we send it?</p>\n              <label class=\"field\">\n                <span>Your name</span>\n                <input type=\"text\" id=\"contact-name\" autocomplete=\"name\" required>\n              </label>\n              <label class=\"field\">\n                <span>Email</span>\n                <input type=\"email\" id=\"contact-email\" autocomplete=\"email\" inputmode=\"email\" required>\n              </label>\n              <label class=\"field\">\n                <span>Phone <em>optional, if WhatsApp is easier</em></span>\n                <input type=\"tel\" id=\"contact-phone\" autocomplete=\"tel\" inputmode=\"tel\">\n              </label>\n              <label class=\"field\">\n                <span>Anything we should know? <em>optional</em></span>\n                <textarea id=\"contact-note\" rows=\"2\" maxlength=\"500\"></textarea>\n              </label>\n              <p class=\"field-error\" id=\"contact-error\" hidden></p>\n            </div>\n            <button class=\"cta\" id=\"btn-request\">Request this quote</button>\n            <button class=\"cta cta--pay\" id=\"btn-pay\" hidden>Pay now and order</button>\n            <div class=\"alert submit-result\" id=\"submit-result\" role=\"status\" hidden></div>\n            <p class=\"quote-foot\" id=\"quote-foot\"></p>\n          </div>\n        </div>\n      </aside>\n    </div>\n  </section>\n\n  <!-- ============================ CONSULTATION ============================ -->\n  <!-- ============================ WORKSHOP ============================= -->\n  <!-- Not for customers: reached with ?jobs=1 or ?job=<id>, and everything it\n       shows comes from web methods only a site collaborator can call. -->\n  <section id=\"screen-workshop\" class=\"screen\" hidden>\n    <div class=\"wrap\">\n      <div class=\"shop-head\">\n        <h1 class=\"display\">Workshop</h1>\n        <button class=\"linkbtn\" id=\"btn-jobs-print\" hidden>Print this job card</button>\n      </div>\n      <p class=\"shop-note\" id=\"shop-note\"></p>\n      <div class=\"joblist\" id=\"joblist\" hidden></div>\n      <iframe class=\"jobsheet\" id=\"jobsheet\" title=\"Job card\" hidden></iframe>\n    </div>\n  </section>\n\n  <section id=\"screen-consult\" class=\"screen\" hidden>\n    <div class=\"wrap wrap--narrow\">\n      <button class=\"back-link\" id=\"btn-back-2\">&larr; Back</button>\n      <h1 class=\"display\" id=\"consult-title\">Let's talk about this one</h1>\n      <div id=\"consult-body\"></div>\n      <div class=\"consult-actions\">\n        <a class=\"icon-btn icon-btn--wa\" href=\"https://wa.me/27832994208\" target=\"_blank\" rel=\"noopener\"\n           aria-label=\"WhatsApp us on 083 299 4208\" title=\"WhatsApp us on 083 299 4208\">\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.465 3.488\"/></svg>\n        </a>\n        <a class=\"icon-btn\" href=\"tel:+27114658096\"\n           aria-label=\"Call the shop on 011 465 8096\" title=\"Call 011 465 8096\">\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z\"/></svg>\n        </a>\n      </div>\n      <p class=\"quote-foot\">Shop 15, Design &amp; Decor Centre, Fourways &middot; 011 465 8096. Bring the piece if you can — it's much easier to price in the hand.</p>\n    </div>\n  </section>\n</div>\n";
+const STYLES = "/* Picframing configurator — warm, print-shop feel. Framebridge-adjacent, not a clone.\n\n   The palette is the site's own, sampled from picframing.co.za as it renders:\n   #F5F2EE is its background (40% of the page), #2B5672 its heading and link\n   blue, #141414 its text. Anything here that looks like a near-white or a blue\n   is one of those or derived from it, so the element sits on the page rather\n   than beside it.\n   Lives inside the element's Shadow DOM: nothing here reaches the Wix page, and\n   the page's selectors can't reach in. Inherited properties (font, colour) still\n   flow through the host, which is why .fc sets all of them explicitly. */\n\n:host {\n  display: block;\n  --cream:      #F5F2EE;\n  --cream-deep: #EBE7E1;\n  --ink:        #141414;\n  --ink-soft:   #55524D;\n  --ink-faint:  #857F78;\n  --rule:       #DFDAD3;\n  --accent:     #2B5672;\n  --accent-ink: #1F3E53;\n  --warn-bg:    #FBF0DC;\n  --warn-ink:   #7A5A17;\n  --err-bg:     #F9E7E4;\n  --err-ink:    #8A3A2E;\n  --ok-bg:      #E6EFE4;\n  --ok-ink:     #2E5A2B;\n  --serif: \"Iowan Old Style\", \"Palatino Linotype\", Palatino, Georgia, serif;\n  --sans: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Inter, Helvetica, Arial, sans-serif;\n}\n\n*, *::before, *::after { box-sizing: border-box; }\n/* Must beat the display:flex/grid rules below, or hidden panels still show. */\n[hidden] { display: none !important; }\n/* Everything inherits from here, not from the Wix page around us. */\n.fc {\n  container: fc / inline-size;\n  background: var(--cream);\n  color: var(--ink);\n  font-family: var(--sans);\n  font-size: 15px;\n  font-weight: 400;\n  line-height: 1.55;\n  letter-spacing: normal;\n  text-align: left;\n  -webkit-font-smoothing: antialiased;\n}\n\n.wrap { max-width: 1180px; margin: 0 auto; padding: 48px 28px 80px; }\n.wrap--narrow { max-width: 640px; padding-bottom: 40px; }\n\n.display {\n  font-family: var(--serif);\n  font-weight: 700;\n  font-size: clamp(30px, 4.2cqi, 46px);\n  line-height: 1.12;\n  letter-spacing: -0.01em;\n  margin: 0 0 32px;\n  text-align: center;\n}\n.display--sm { font-size: clamp(24px, 3cqi, 30px); text-align: left; margin: 4px 0 28px; }\n.lede { font-size: 17px; color: var(--ink-soft); margin: 0 0 28px; }\n\n.banner {\n  background: var(--warn-bg);\n  color: var(--warn-ink);\n  padding: 10px 20px;\n  font-size: 13px;\n  text-align: center;\n  border-bottom: 1px solid #E8D9B4;\n}\n.banner strong { font-weight: 700; }\n.banner span { opacity: 0.85; }\n\n/* ---------------- router ---------------- */\n.router-cols {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 40px;\n  margin-bottom: 34px;\n  align-items: start;\n}\n.router-head { font-family: var(--serif); font-size: 21px; margin: 0 0 6px; font-weight: 700; }\n.router-blurb { margin: 0; color: var(--ink-soft); font-size: 14px; }\n\n.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }\n.tiles--muted { margin-top: 18px; opacity: 0.92; }\n\n.tile {\n  border: 1px solid var(--rule);\n  background: #fff;\n  padding: 0;\n  text-align: left;\n  cursor: pointer;\n  font: inherit;\n  color: inherit;\n  transition: border-color .15s, transform .15s, box-shadow .15s;\n  display: flex;\n  flex-direction: column;\n}\n.tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30,27,24,.08); }\n/* Each tile shows a small framed thing, in one of the shop's real mouldings. */\n.tile-art {\n  /* Square, to match the photographs. Any other shape crops them, and these are\n     room shots where the frame hangs high — the top goes first. */\n  aspect-ratio: 1;\n  background: var(--cream-deep);\n  display: grid;\n  place-items: center;\n  overflow: hidden;\n  position: relative;\n}\n/* Covers the drawing when the shop has a photograph of that kind of work. */\n.tile-photo {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}\n.tile-frame {\n  display: block;\n  width: 62%;\n  padding: 7px;\n  background-color: var(--ink);\n  /* Tiled at the width of the frame edge, not stretched to the whole tile:\n     at full height a 288px strip shows one corner of itself and nothing else. */\n  background-size: auto 11px;\n  background-repeat: repeat;\n  box-shadow: 0 4px 14px rgba(30,27,24,.18);\n}\n.tile-mount { display: block; background: #FAF8F5; padding: 9%; }\n.tile-mount svg { display: block; width: 100%; height: auto; }\n.tile:hover .tile-frame { box-shadow: 0 7px 20px rgba(30,27,24,.26); }\n.tile-body, .tile-name, .tile-blurb, .tile-flag { display: block; }\n.tile-body { padding: 14px 16px 18px; }\n.tile-name { font-family: var(--serif); font-size: 17px; font-weight: 700; margin: 0 0 4px; }\n.tile--quotable .tile-name { color: var(--accent-ink); }\n.tile-blurb { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.45; }\n.tile-flag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); margin-top: 8px; }\n\n.router-foot { text-align: center; margin-top: 40px; color: var(--ink-soft); }\n.link { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }\n.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }\n.back-link { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 15px; color: var(--ink-faint); cursor: pointer; margin-bottom: 16px; }\n.back-link:hover { color: var(--ink); }\n\n/* ---------------- config layout ---------------- */\n.config-shell {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 400px;\n  gap: 56px;\n  max-width: 1180px;\n  margin: 0 auto;\n  padding: 40px 28px 96px;\n  align-items: start;\n}\n.steps { min-width: 0; }\n.step { border-top: 1px solid var(--rule); padding: 26px 0 6px; }\n.step:first-of-type { border-top: 0; padding-top: 0; }\n.step-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }\n.step-num {\n  font-family: var(--serif); font-size: 13px; width: 24px; height: 24px;\n  border: 1px solid var(--rule); border-radius: 50%;\n  display: grid; place-items: center; color: var(--ink-faint); flex: none;\n}\n.step-head h2 { font-family: var(--serif); font-size: 20px; margin: 0; font-weight: 700; }\n.step-note { margin: -6px 0 14px 36px; font-size: 13px; color: var(--ink-soft); }\n.sub-label { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); margin: 22px 0 8px; }\n\n/* dropzone */\n.dropzone {\n  border: 1.5px dashed var(--rule); background: #fff;\n  padding: 40px 24px; text-align: center; cursor: pointer;\n  transition: border-color .15s, background .15s;\n}\n.dropzone:hover, .dropzone.is-over { border-color: var(--accent); background: #fff; }\n.dz-icon { font-size: 22px; color: var(--accent); margin-bottom: 8px; }\n.dz-title { margin: 0 0 4px; font-size: 15px; }\n.dz-sub { margin: 0; font-size: 13px; color: var(--ink-faint); }\n\n.filemeta { display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--rule); padding: 12px; }\n.filemeta img { width: 66px; height: 66px; object-fit: cover; flex: none; background: var(--cream-deep); }\n.fm-name { margin: 0 0 2px; font-size: 14px; font-weight: 600; word-break: break-all; }\n.fm-dims { margin: 0 0 4px; font-size: 13px; color: var(--ink-soft); }\n#btn-replace { margin-top: 6px; padding: 8px 18px; font-size: 14px; font-weight: 500; text-decoration: none; border: 1px solid var(--rule); background: #fff; }\n#btn-replace:hover { background: var(--cream-deep); }\n\n/* size: typed in, with standard sizes as shortcuts */\n.size-entry { display: flex; align-items: flex-end; gap: 10px; }\n.size-field { flex: 0 1 180px; min-width: 0; }\n.size-label { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }\n.size-box {\n  display: flex; align-items: center;\n  border: 1px solid var(--rule); background: #fff;\n  transition: border-color .12s, box-shadow .12s;\n}\n.size-box:focus-within { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }\n.size-box.is-bad { border-color: var(--err-ink); box-shadow: inset 0 0 0 1px var(--err-ink); }\n/* 16px, or iPhones zoom the page in when the box is tapped. */\n.size-box input {\n  flex: 1; min-width: 0; width: 100%; box-sizing: border-box;\n  border: 0; outline: 0; background: none;\n  font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink);\n  padding: 11px 4px 11px 12px;\n}\n.size-unit { flex: none; padding-right: 12px; font-size: 14px; color: var(--ink-faint); }\n.size-swap {\n  flex: none; width: 44px; height: 46px;\n  border: 1px solid var(--rule); background: #fff; color: var(--ink-soft);\n  font: inherit; font-size: 19px; line-height: 1; cursor: pointer;\n}\n.size-swap:hover { border-color: var(--ink-faint); color: var(--ink); }\n.size-error { margin: 8px 0 0; }\n.size-hint { margin: 10px 0 0; font-size: 13px; color: var(--warn-ink); }\n.size-hint .linkbtn { color: var(--accent-ink); font-size: 13px; }\n.size-match { display: block; margin-top: 10px; font-size: 13.5px; }\n\n.size-chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.size-chip {\n  border: 1px solid var(--rule); background: #fff; color: inherit; cursor: pointer;\n  font: inherit; font-size: 13px; padding: 7px 12px;\n  transition: border-color .12s, box-shadow .12s;\n}\n.size-chip:hover { border-color: var(--ink-faint); }\n.size-chip[aria-pressed=\"true\"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }\n.size-chip:disabled { opacity: .38; cursor: not-allowed; }\n.size-chip--warn { color: var(--warn-ink); }\n\n/* option grids */\n.opt-grid { display: grid; gap: 10px; }\n.opt-grid--swatch { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }\n\n.opt {\n  border: 1px solid var(--rule); background: #fff; cursor: pointer;\n  font: inherit; color: inherit; text-align: left; padding: 10px 12px;\n  transition: border-color .12s, box-shadow .12s;\n}\n.opt:hover { border-color: var(--ink-faint); }\n.opt[aria-pressed=\"true\"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }\n.opt:disabled { opacity: .38; cursor: not-allowed; }\n.opt-name { display: block; font-size: 13px; font-weight: 600; }\n.opt-meta { display: block; font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }\n.opt-meta--warn { color: var(--warn-ink); }\n\n.swatch { width: 100%; aspect-ratio: 2.6/1; border: 1px solid rgba(30,27,24,.14); margin-bottom: 7px; display: block; }\n\n/* option list rows */\n.opt-list { display: flex; flex-direction: column; gap: 8px; }\n.opt-row {\n  display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;\n  border: 1px solid var(--rule); background: #fff; padding: 11px 14px;\n  cursor: pointer; font: inherit; color: inherit; text-align: left; width: 100%;\n  transition: border-color .12s, box-shadow .12s;\n}\n.opt-row:hover { border-color: var(--ink-faint); }\n.opt-row[aria-pressed=\"true\"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }\n.opt-row-main { min-width: 0; }\n.opt-row-name { display: block; font-size: 14px; font-weight: 600; }\n.opt-row-desc { display: block; font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }\n.opt-row-price { font-size: 13px; color: var(--ink-faint); white-space: nowrap; flex: none; }\n\n/* segmented */\n.seg { display: inline-flex; border: 1px solid var(--rule); background: #fff; margin-bottom: 16px; }\n.seg button {\n  border: 0; background: none; font: inherit; font-size: 13.5px; padding: 9px 18px;\n  cursor: pointer; color: var(--ink-soft); border-right: 1px solid var(--rule);\n}\n.seg button:last-child { border-right: 0; }\n.seg button[aria-pressed=\"true\"] { background: var(--accent); color: #fff; font-weight: 600; }\n\n.slider-row { display: flex; align-items: center; gap: 14px; margin: 20px 0 6px; font-size: 13.5px; }\n.slider-row label { color: var(--ink-soft); flex: none; }\n.slider-row input { flex: 1; accent-color: var(--accent); }\n.slider-row output { font-variant-numeric: tabular-nums; color: var(--ink); flex: none; width: 56px; }\n\n.check { display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; margin-top: 12px; cursor: pointer; }\n.check input { margin-top: 3px; accent-color: var(--accent); }\n.check em { color: var(--ink-faint); font-style: normal; }\n\n/* ---------------- preview ---------------- */\n.panel-sticky { position: sticky; top: 28px; }\n.preview-stage {\n  background: var(--cream-deep);\n  border: 1px solid var(--rule);\n  height: 340px;\n  display: grid; place-items: center;\n  padding: 24px;\n  overflow: hidden;\n}\n.pv-frame { position: relative; box-shadow: 0 10px 30px rgba(30,27,24,.22); background: #C9A227; }\n.pv-mat, .pv-mat2, .pv-art { position: absolute; }\n.pv-mat { background: #EFEAE2; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }\n.pv-mat2 { background: #EFEAE2; }\n.pv-art {\n  background-color: #D5D1CA;\n  background-repeat: no-repeat;\n  box-shadow: 0 0 0 1px rgba(0,0,0,.10), 2px 2px 6px rgba(0,0,0,.14);\n  display: grid; place-items: center;\n}\n.pv-empty { font-size: 11px; color: rgba(30,27,24,.4); letter-spacing: .04em; }\n\n.pv-art.is-croppable { cursor: grab; touch-action: none; }\n.pv-art.is-dragging { cursor: grabbing; }\n\n.crop-controls { margin-top: 12px; }\n.crop-hint { margin: 0 0 6px; font-size: 12px; color: var(--ink-faint); text-align: center; }\n.crop-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }\n.crop-row label { color: var(--ink-soft); flex: none; }\n.crop-row input { flex: 1; accent-color: var(--accent); }\n\n.dims-caption { text-align: center; font-size: 12.5px; color: var(--ink-faint); margin: 10px 0 22px; font-variant-numeric: tabular-nums; }\n\n/* Narrow layouts. placePreview() in element.js moves the preview up under the\n   title, so a phone sees it before step 1 instead of after step 5. The stage\n   then pins itself to the top of the screen while the steps scroll past, and\n   lets go where the steps end, so it never sits over the price or the contact\n   form. The wrapper steps aside (display: contents) so the stage is held by\n   the whole steps column rather than by the wrapper's own height. Shorter than\n   on desktop, to leave a phone room for the step it is showing. */\n.steps > .preview { display: contents; }\n.steps > .preview > .preview-stage {\n  position: sticky;\n  top: 0;\n  z-index: 2;\n  height: 230px;\n  height: clamp(190px, 34svh, 300px);\n  padding: 14px;\n  box-shadow: 0 10px 16px -14px rgba(30,27,24,.45);\n}\n\n/* ---------------- quote ---------------- */\n.quote { border: 1px solid var(--rule); background: #fff; padding: 20px; }\n.quote-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }\n.quote-label { font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); }\n.quote-amount { font-family: var(--serif); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }\n.quote-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-faint); }\n\n.alerts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }\n.alert { font-size: 13px; padding: 10px 12px; line-height: 1.45; }\n.alert--warn { background: var(--warn-bg); color: var(--warn-ink); }\n.alert--err { background: var(--err-bg); color: var(--err-ink); }\n\n.breakdown-toggle {\n  background: none; border: 0; padding: 0; font: inherit; font-size: 13px;\n  color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px;\n  cursor: pointer; margin-top: 14px;\n}\n.breakdown { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 12px; }\n.bd-group { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-faint); margin: 10px 0 4px; }\n.bd-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 2px 0; }\n.bd-row span:last-child { font-variant-numeric: tabular-nums; flex: none; }\n.bd-detail { font-size: 11.5px; color: var(--ink-faint); }\n.bd-total { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-top: 1px solid var(--rule); margin-top: 10px; padding-top: 10px; }\n.bd-total--big { font-weight: 700; font-size: 15px; border: 0; padding-top: 2px; }\n\n.cta {\n  display: block; width: 100%; margin-top: 18px;\n  background: var(--accent); color: #fff; border: 1px solid var(--accent);\n  font: inherit; font-size: 15px; font-weight: 600; padding: 13px; cursor: pointer;\n  text-align: center; text-decoration: none;\n  transition: background .15s;\n}\n.cta:hover { background: var(--accent-ink); }\n.cta:disabled { background: var(--rule); border-color: var(--rule); color: var(--ink-faint); cursor: not-allowed; }\n.cta--inline { display: inline-block; width: auto; padding: 13px 28px; margin: 0; }\n.cta--pay { margin-top: 10px; background: var(--ok-ink); border-color: var(--ok-ink); }\n.cta--pay:hover { background: #24471F; border-color: #24471F; }\n.cta--ghost { background: none; color: var(--accent-ink); border-color: var(--rule); }\n.cta--ghost:hover { background: var(--cream-deep); }\n\n.quote-foot { font-size: 12px; color: var(--ink-faint); margin: 12px 0 0; line-height: 1.5; }\n/* Two paragraphs of lane copy, so the last one should not push the buttons down. */\n#consult-body .lede:last-child { margin-bottom: 0; }\n.consult-actions { display: flex; gap: 14px; flex-wrap: wrap; margin: 20px 0 24px; }\n/* Ian asked for the two contact buttons beside each other as symbols rather\n   than labelled buttons. Both carry an aria-label and a title, and the number\n   itself moved into the line below, so nothing is only an icon. WhatsApp keeps\n   its own green because that is what makes it recognisable at a glance. */\n.icon-btn {\n  display: inline-flex; align-items: center; justify-content: center;\n  width: 52px; height: 52px; flex: none;\n  background: var(--accent); color: #fff;\n  border: 1px solid var(--accent); border-radius: 50%;\n  text-decoration: none; transition: background .15s, border-color .15s;\n}\n.icon-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }\n.icon-btn:hover { background: var(--accent-ink); border-color: var(--accent-ink); }\n.icon-btn--wa { background: #25D366; border-color: #25D366; }\n.icon-btn--wa:hover { background: #1DB954; border-color: #1DB954; }\n\n/* Responds to the element's own width, not the viewport's: inside a Wix page\n   the configurator can be much narrower than the screen. */\n@container fc (max-width: 940px) {\n  .config-shell { grid-template-columns: 1fr; gap: 32px; }\n  /* The preview is pinned to the top here, so a size box scrolled to for\n     typing should land below it, not behind it. */\n  .size-box input { scroll-margin-top: calc(clamp(190px, 34svh, 300px) + 40px); }\n  .panel-sticky { position: static; }\n  .router-cols { grid-template-columns: 1fr; gap: 20px; }\n}\n\n/* Phone. The tiles are square now, so one per row means seven screens of\n   scrolling before the consultation options are even visible — two per row\n   halves that and a photograph is still perfectly legible at half width. */\n@container fc (max-width: 560px) {\n  .wrap { padding: 32px 18px 56px; }\n  .tiles { grid-template-columns: 1fr 1fr; gap: 12px; }\n  .tile-body { padding: 10px 12px 14px; }\n  .tile-name { font-size: 15px; }\n  .tile-blurb { font-size: 12.5px; }\n  .tile-flag { font-size: 10px; }\n  /* An odd tile out would leave a hole beside it, so it takes the whole row,\n     picture on the left at the same size as the pictures above it. */\n  .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }\n  .tiles > .tile:last-child:nth-child(odd) .tile-art { flex: none; width: calc(50% - 6px); }\n  .tiles > .tile:last-child:nth-child(odd) .tile-body { align-self: center; }\n  .jobsheet { height: 700px; }\n}\n\n/* ---------------- element states ---------------- */\n.fc-loading { margin: 0; padding: 72px 24px; text-align: center; color: var(--ink-faint); font-size: 14px; }\n.alert--ok { background: var(--ok-bg); color: var(--ok-ink); }\n.submit-result { margin-top: 12px; }\n\n/* The photo consent sits above the buttons it unlocks, so the reason they are\n   greyed out is read before they are reached. */\n.check--consent {\n  margin: 14px 0 10px;\n  padding: 10px 12px;\n  border: 1px solid var(--rule);\n  border-radius: 8px;\n  background: #fff;\n}\n\n/* Asked for only once the customer has decided to send the quote, so the panel\n   stays a price until then. */\n.contact { margin: 14px 0 4px; }\n.contact-lede { margin: 0 0 10px; font-family: var(--serif); font-size: 17px; }\n.field { display: block; margin-bottom: 10px; }\n.field > span { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }\n.field > span em { color: var(--ink-faint); font-style: normal; }\n.field input, .field textarea {\n  width: 100%;\n  box-sizing: border-box;\n  font: inherit;\n  font-size: 15px;\n  color: var(--ink);\n  padding: 9px 10px;\n  border: 1px solid var(--rule);\n  border-radius: 8px;\n  background: #fff;\n}\n.field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }\n.field textarea { resize: vertical; }\n.field-error { margin: 0 0 8px; font-size: 13px; color: var(--err-ink); }\n\n/* Shown when a rebuild took the photo but kept everything else. */\n.dz-note {\n  margin: 0 0 10px;\n  padding: 10px 12px;\n  border-radius: 8px;\n  background: var(--warn-bg);\n  color: var(--warn-ink);\n  font-size: 13px;\n  line-height: 1.45;\n}\n\n/* The four rails of the preview frame, each carrying a strip of the real\n   moulding photographed by the shop. They are mitred at the corners with a\n   clip path, because a frame whose corners are butt joints doesn't read as a\n   frame. The flat colour stays underneath for mouldings we have no photo of. */\n.pv-rail {\n  position: absolute;\n  background-repeat: repeat;\n  pointer-events: none;\n}\n.pv-rail--top, .pv-rail--bottom { left: 0; right: 0; background-size: auto 100%; }\n.pv-rail--top { top: 0; }\n.pv-rail--bottom { bottom: 0; }\n.pv-rail--left, .pv-rail--right { top: 0; bottom: 0; background-size: 100% auto; }\n.pv-rail--left { left: 0; }\n.pv-rail--right { right: 0; }\n\n/* Sits under a step heading to say what the step is for, when that isn't obvious\n   from the controls — the photo of a piece you're bringing in, for instance. */\n.step-hint { margin: -4px 0 12px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }\n\n/* The workshop view. Plainer than the customer's side on purpose: it is read\n   at a bench, often printed, and never browsed. */\n.shop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }\n.shop-note { color: var(--ink-soft); font-size: 14px; margin: 4px 0 18px; }\n.joblist { display: grid; gap: 8px; }\n.jobrow {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  gap: 4px 16px;\n  width: 100%;\n  text-align: left;\n  font: inherit;\n  color: var(--ink);\n  background: #fff;\n  border: 1px solid var(--rule);\n  border-radius: 8px;\n  padding: 12px 14px;\n  cursor: pointer;\n}\n.jobrow:hover { border-color: var(--accent); }\n.jobrow b { font-weight: 600; }\n.jobrow .meta { grid-column: 1 / -1; font-size: 13px; color: var(--ink-soft); }\n.jobrow .rush { color: var(--warn-ink); font-weight: 600; }\n.jobsheet { width: 100%; height: 1100px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }\n";
+const TEMPLATE = "<div class=\"fc\">\n  <p id=\"fc-loading\" class=\"fc-loading\">Loading the frame shop…</p>\n\n  <div id=\"placeholder-banner\" class=\"banner\" hidden>\n    <strong id=\"banner-title\">Placeholder pricing.</strong>\n    <span id=\"banner-body\">These are invented numbers so the tool has something to show.</span>\n  </div>\n\n  <!-- ============================ SCOPE ROUTER ============================ -->\n  <section id=\"screen-router\" class=\"screen\" hidden>\n    <div class=\"wrap\">\n      <h1 class=\"display\">Let's frame something special</h1>\n\n      <div class=\"router-cols\">\n        <div class=\"router-col\">\n          <h2 class=\"router-head\">Get a quote online</h2>\n          <p class=\"router-blurb\">For flat, rectangular pieces, get a quote now.</p>\n        </div>\n        <div class=\"router-col\">\n          <h2 class=\"router-head\">Bring it in to us</h2>\n          <p class=\"router-blurb\">For pieces with depth, texture or sentimental value, have each item individually assessed for a considered, custom framing solution.</p>\n        </div>\n      </div>\n\n      <div class=\"tiles\" id=\"tiles-quotable\"></div>\n      <div class=\"tiles tiles--muted\" id=\"tiles-consult\"></div>\n\n      <p class=\"router-foot\">Not sure where to start? <a class=\"link\" href=\"https://www.picframing.co.za/contact\" target=\"_blank\" rel=\"noopener\">Tell us what you have in mind.</a> We'll point you in the right direction.</p>\n    </div>\n  </section>\n\n  <!-- ============================ CONFIGURATOR ============================ -->\n  <section id=\"screen-config\" class=\"screen\" hidden>\n    <div class=\"config-shell\">\n\n      <!-- ---------- left: steps ---------- -->\n      <div class=\"steps\">\n        <button class=\"back-link\" id=\"btn-back\">&larr; Start over</button>\n        <h1 class=\"display display--sm\" id=\"config-title\">Frame your photo</h1>\n\n        <!-- Step 1: upload -->\n        <div class=\"step\" id=\"step-upload\">\n          <div class=\"step-head\"><span class=\"step-num\">1</span><h2 id=\"upload-title\">Your image</h2></div>\n          <p class=\"step-hint\" id=\"upload-hint\" hidden></p>\n          <p class=\"dz-note\" id=\"dz-note\" hidden></p>\n          <div class=\"dropzone\" id=\"dropzone\">\n            <input type=\"file\" id=\"file-input\" accept=\"image/jpeg,image/png,image/webp,image/heic,image/heif\" hidden>\n            <div class=\"dz-inner\">\n              <div class=\"dz-icon\">&#8593;</div>\n              <p class=\"dz-title\">Drop a photo here, or <button class=\"linkbtn\" id=\"btn-browse\">browse</button></p>\n              <p class=\"dz-sub\" id=\"dz-sub\">JPG, PNG, HEIC. We check the resolution before you pay for anything.</p>\n            </div>\n          </div>\n          <div class=\"filemeta\" id=\"filemeta\" hidden>\n            <img id=\"thumb\" alt=\"Your uploaded image\">\n            <div class=\"filemeta-text\">\n              <p class=\"fm-name\" id=\"fm-name\"></p>\n              <p class=\"fm-dims\" id=\"fm-dims\"></p>\n              <button class=\"linkbtn\" id=\"btn-replace\">Replace</button>\n            </div>\n          </div>\n        </div>\n\n        <!-- Step 2: size -->\n        <div class=\"step\" id=\"step-size\">\n          <div class=\"step-head\"><span class=\"step-num\">2</span><h2 id=\"size-title\">Print size</h2></div>\n          <p class=\"step-note\" id=\"size-note\"></p>\n          <!-- Ian: customers type their own size. The standard sizes below only fill these in. -->\n          <div class=\"size-entry\">\n            <label class=\"size-field\" for=\"size-w\">\n              <span class=\"size-label\">Width</span>\n              <span class=\"size-box\"><input id=\"size-w\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"10\" aria-describedby=\"size-error\"><span class=\"size-unit\" aria-hidden=\"true\">mm</span></span>\n            </label>\n            <button type=\"button\" class=\"size-swap\" id=\"btn-size-swap\" aria-label=\"Swap width and height\" title=\"Swap width and height\">&#8644;</button>\n            <label class=\"size-field\" for=\"size-h\">\n              <span class=\"size-label\">Height</span>\n              <span class=\"size-box\"><input id=\"size-h\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"10\" aria-describedby=\"size-error\"><span class=\"size-unit\" aria-hidden=\"true\">mm</span></span>\n            </label>\n          </div>\n          <p class=\"field-error size-error\" id=\"size-error\" role=\"alert\" hidden></p>\n          <p class=\"size-hint\" id=\"size-hint\" hidden><span id=\"size-hint-text\"></span> <button type=\"button\" class=\"linkbtn\" id=\"btn-size-cm\"></button></p>\n          <button type=\"button\" class=\"linkbtn size-match\" id=\"btn-size-match\" hidden>Match my photo's shape</button>\n          <p class=\"sub-label\">Or start from a standard size</p>\n          <div class=\"size-chips\" id=\"size-options\"></div>\n        </div>\n\n        <!-- Step 3: frame -->\n        <div class=\"step\">\n          <div class=\"step-head\"><span class=\"step-num\">3</span><h2>Frame</h2></div>\n          <div class=\"opt-grid opt-grid--swatch\" id=\"moulding-options\"></div>\n        </div>\n\n        <!-- Step 4: mat -->\n        <div class=\"step\">\n          <div class=\"step-head\"><span class=\"step-num\">4</span><h2>Mat</h2></div>\n          <div class=\"seg\" id=\"mat-style\"></div>\n          <div id=\"mat-detail\" hidden>\n            <div class=\"opt-grid opt-grid--swatch\" id=\"mat1-options\"></div>\n            <div id=\"mat2-block\" hidden>\n              <p class=\"sub-label\">Under mat — the thin line of colour next to your photo</p>\n              <div class=\"opt-grid opt-grid--swatch\" id=\"mat2-options\"></div>\n            </div>\n            <div class=\"slider-row\">\n              <label for=\"border-slider\">Border width</label>\n              <input type=\"range\" id=\"border-slider\" min=\"25\" max=\"120\" step=\"5\">\n              <output id=\"border-out\"></output>\n            </div>\n            <label class=\"check\">\n              <input type=\"checkbox\" id=\"bottom-weight\">\n              <span>Weight the bottom border <em>— an old framing trick; stops it looking like it's sliding down</em></span>\n            </label>\n          </div>\n        </div>\n\n        <!-- Step 5: finishing -->\n        <div class=\"step\">\n          <div class=\"step-head\"><span class=\"step-num\">5</span><h2>Glass &amp; finishing</h2></div>\n          <div class=\"opt-list\" id=\"glazing-options\"></div>\n          <p class=\"sub-label\">Mounting</p>\n          <div class=\"opt-list\" id=\"mounting-options\"></div>\n          <p class=\"sub-label\" id=\"paper-label\">Paper</p>\n          <div class=\"opt-list\" id=\"paper-options\"></div>\n          <p class=\"sub-label\">Getting it to you</p>\n          <div class=\"opt-list\" id=\"delivery-options\"></div>\n          <label class=\"check\" id=\"rush-row\" hidden>\n            <input type=\"checkbox\" id=\"rush-order\">\n            <span id=\"rush-text\"></span>\n          </label>\n        </div>\n      </div>\n\n      <!-- ---------- right: preview + price ---------- -->\n      <aside class=\"panel\">\n        <div class=\"panel-sticky\">\n          <!-- On a narrow layout placePreview() moves this up under the title. -->\n          <div class=\"preview\" id=\"preview\">\n            <div class=\"preview-stage\" id=\"preview-stage\">\n              <div class=\"pv-frame\" id=\"pv-frame\">\n                <div class=\"pv-rail pv-rail--top\" id=\"pv-rail-t\"></div>\n                <div class=\"pv-rail pv-rail--bottom\" id=\"pv-rail-b\"></div>\n                <div class=\"pv-rail pv-rail--left\" id=\"pv-rail-l\"></div>\n                <div class=\"pv-rail pv-rail--right\" id=\"pv-rail-r\"></div>\n                <div class=\"pv-mat\" id=\"pv-mat\">\n                  <div class=\"pv-mat2\" id=\"pv-mat2\">\n                    <div class=\"pv-art\" id=\"pv-art\"><span class=\"pv-empty\">Your photo</span></div>\n                  </div>\n                </div>\n              </div>\n            </div>\n            <div class=\"crop-controls\" id=\"crop-controls\" hidden>\n              <p class=\"crop-hint\">Drag the photo to reposition. Scroll to zoom.</p>\n              <div class=\"crop-row\">\n                <label for=\"crop-zoom\">Zoom</label>\n                <input type=\"range\" id=\"crop-zoom\" min=\"100\" max=\"400\" step=\"1\" value=\"100\">\n                <button class=\"linkbtn\" id=\"btn-crop-reset\">Fit</button>\n              </div>\n            </div>\n            <p class=\"dims-caption\" id=\"dims-caption\"></p>\n          </div>\n\n          <div class=\"quote\" id=\"quote\">\n            <div class=\"quote-head\">\n              <span class=\"quote-label\" id=\"quote-label\">Estimate</span>\n              <span class=\"quote-amount\" id=\"quote-amount\">&mdash;</span>\n            </div>\n            <p class=\"quote-sub\" id=\"quote-sub\"></p>\n            <div class=\"alerts\" id=\"alerts\"></div>\n            <button class=\"breakdown-toggle\" id=\"btn-breakdown\">See the breakdown</button>\n            <div class=\"breakdown\" id=\"breakdown\" hidden></div>\n            <label class=\"check check--consent\" id=\"consent-row\" hidden>\n              <input type=\"checkbox\" id=\"photo-consent\">\n              <span id=\"consent-text\"></span>\n            </label>\n            <div class=\"contact\" id=\"contact-form\" hidden>\n              <p class=\"contact-lede\">Where should we send it?</p>\n              <label class=\"field\">\n                <span>Your name</span>\n                <input type=\"text\" id=\"contact-name\" autocomplete=\"name\" required>\n              </label>\n              <label class=\"field\">\n                <span>Email</span>\n                <input type=\"email\" id=\"contact-email\" autocomplete=\"email\" inputmode=\"email\" required>\n              </label>\n              <label class=\"field\">\n                <span>Phone <em>optional, if WhatsApp is easier</em></span>\n                <input type=\"tel\" id=\"contact-phone\" autocomplete=\"tel\" inputmode=\"tel\">\n              </label>\n              <label class=\"field\">\n                <span>Anything we should know? <em>optional</em></span>\n                <textarea id=\"contact-note\" rows=\"2\" maxlength=\"500\"></textarea>\n              </label>\n              <p class=\"field-error\" id=\"contact-error\" hidden></p>\n            </div>\n            <button class=\"cta\" id=\"btn-request\">Request this quote</button>\n            <button class=\"cta cta--pay\" id=\"btn-pay\" hidden>Pay now and order</button>\n            <div class=\"alert submit-result\" id=\"submit-result\" role=\"status\" hidden></div>\n            <p class=\"quote-foot\" id=\"quote-foot\"></p>\n          </div>\n        </div>\n      </aside>\n    </div>\n  </section>\n\n  <!-- ============================ CONSULTATION ============================ -->\n  <!-- ============================ WORKSHOP ============================= -->\n  <!-- Not for customers: reached with ?jobs=1 or ?job=<id>, and everything it\n       shows comes from web methods only a site collaborator can call. -->\n  <section id=\"screen-workshop\" class=\"screen\" hidden>\n    <div class=\"wrap\">\n      <div class=\"shop-head\">\n        <h1 class=\"display\">Workshop</h1>\n        <button class=\"linkbtn\" id=\"btn-jobs-print\" hidden>Print this job card</button>\n      </div>\n      <p class=\"shop-note\" id=\"shop-note\"></p>\n      <div class=\"joblist\" id=\"joblist\" hidden></div>\n      <iframe class=\"jobsheet\" id=\"jobsheet\" title=\"Job card\" hidden></iframe>\n    </div>\n  </section>\n\n  <section id=\"screen-consult\" class=\"screen\" hidden>\n    <div class=\"wrap wrap--narrow\">\n      <button class=\"back-link\" id=\"btn-back-2\">&larr; Back</button>\n      <h1 class=\"display\" id=\"consult-title\">Let's talk about this one</h1>\n      <div id=\"consult-body\"></div>\n      <div class=\"consult-actions\">\n        <a class=\"icon-btn icon-btn--wa\" href=\"https://wa.me/27832994208\" target=\"_blank\" rel=\"noopener\"\n           aria-label=\"WhatsApp us on 083 299 4208\" title=\"WhatsApp us on 083 299 4208\">\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.465 3.488\"/></svg>\n        </a>\n        <a class=\"icon-btn\" href=\"tel:+27114658096\"\n           aria-label=\"Call the shop on 011 465 8096\" title=\"Call 011 465 8096\">\n          <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z\"/></svg>\n        </a>\n      </div>\n      <p class=\"quote-foot\">Shop 15, Design &amp; Decor Centre, Fourways &middot; 011 465 8096. Bring the piece if you can — it's much easier to price in the hand.</p>\n    </div>\n  </section>\n</div>\n";
 
 // ---- lib/crop.js ----
 /**
@@ -141,7 +141,7 @@ const SESSION_KEY = 'picframing.configurator.v1';
 
 /** What is worth carrying across a rebuild. Anything else is derived or redrawn. */
 const PERSISTED = [
-  'orderId', 'lane', 'printedByUs', 'pixels', 'sizeId', 'artWidthMm', 'artHeightMm',
+  'orderId', 'lane', 'printedByUs', 'pixels', 'artWidthMm', 'artHeightMm', 'sizeTyped',
   'mouldingCode', 'matStyle', 'mat1Code', 'mat2Code', 'matBorderSidesMm',
   'bottomWeighted', 'rushOrder', 'glazingCode', 'mountingId', 'printPaperCode',
   'deliveryId', 'cropZoom', 'cropCenter', 'photoConsent', 'contact', 'contactOpen',
@@ -209,6 +209,111 @@ function clearSession(storage) {
   } catch {
     // Nothing to do: a session we can't clear is one we also can't read back.
   }
+}
+
+
+// ---- lib/size.js ----
+/**
+ * The size the customer types in.
+ *
+ * Ian: the sizes on offer were only sample data to show prices. The point is
+ * that a customer types their own width and height and sees what it costs.
+ * Pricing already works on any size in millimetres; this is the part that
+ * turns what someone typed into one, and says what a photo can carry.
+ *
+ * Pure, so it can be tested without a browser.
+ */
+
+const MM_PER_INCH_SIZE = 25.4;
+
+/**
+ * Whole millimetres from what someone typed, or null if it isn't a size.
+ *
+ * Forgiving about the ways people write numbers here: "297", "297mm",
+ * "29,7 cm" (a South African decimal comma), "1 200" and "1,200" (thousands).
+ * A comma or point followed by exactly three digits is read as thousands,
+ * because nobody measures a picture to a thousandth of a millimetre.
+ */
+function parseMm(text) {
+  let s = String(text ?? '').trim().toLowerCase();
+  s = s.replace(/(\d)\s+(?=\d)/g, '$1');            // "1 200" -> "1200"
+  s = s.replace(/^(\d{1,3})[.,](\d{3})(?=\s*(mm|cm)?$)/, '$1$2');   // "1,200" -> "1200"
+  s = s.replace(',', '.');                           // "29,7" -> "29.7"
+  const match = s.match(/^(\d+(?:\.\d+)?|\.\d+)\s*(mm|cm)?$/);
+  if (!match) return null;
+  const mm = Number(match[1]) * (match[2] === 'cm' ? 10 : 1);
+  const whole = Math.round(mm);
+  return Number.isFinite(whole) && whole >= 1 ? whole : null;
+}
+
+/** Width and height in whole millimetres, or null if either isn't a size. */
+function parseSize(widthText, heightText) {
+  const w = parseMm(widthText);
+  const h = parseMm(heightText);
+  return w && h ? { w, h } : null;
+}
+
+/** The same size turned the other way. */
+function rotated(size) {
+  return { w: size.h, h: size.w };
+}
+
+/** True when two sizes are the same, either way round. */
+function sameSize(a, b) {
+  return (a.w === b.w && a.h === b.h) || (a.w === b.h && a.h === b.w);
+}
+
+/**
+ * A size turned to match a photo: landscape for a landscape photo, portrait
+ * for a portrait one. A square size, or a square photo, stays as it is.
+ */
+function orientToPhoto(size, pixels) {
+  if (!pixels || pixels.width === pixels.height || size.w === size.h) return size;
+  const photoLandscape = pixels.width > pixels.height;
+  return (size.w > size.h) === photoLandscape ? size : rotated(size);
+}
+
+/**
+ * The photo's own shape at the same long side, so nothing is cropped away.
+ * Turned to the photo's orientation, in whole millimetres.
+ */
+function matchPhotoShape(size, pixels) {
+  const long = Math.max(size.w, size.h);
+  if (pixels.width >= pixels.height) {
+    return { w: long, h: Math.max(1, Math.round(long * pixels.height / pixels.width)) };
+  }
+  return { w: Math.max(1, Math.round(long * pixels.width / pixels.height)), h: long };
+}
+
+/**
+ * The largest print of this shape that still meets the paper's minimum DPI,
+ * taking the biggest crop of that shape out of the photo (no zoom). Whole
+ * millimetres, rounded down so the promise is never over-stated.
+ */
+function sharpLimit(pixels, size, minDpi) {
+  const aspect = size.w / size.h;
+  const usable = pixels.width / pixels.height > aspect
+    ? { w: pixels.height * aspect, h: pixels.height }
+    : { w: pixels.width, h: pixels.width / aspect };
+  return {
+    w: Math.floor((usable.w / minDpi) * MM_PER_INCH_SIZE),
+    h: Math.floor((usable.h / minDpi) * MM_PER_INCH_SIZE),
+  };
+}
+
+/**
+ * Typed in centimetres by mistake? "30 x 40" is a postage stamp in
+ * millimetres. When the size is too small for us but ten times it would be
+ * fine, that is almost certainly what happened: return the millimetre size
+ * they meant, or null.
+ */
+function likelyCentimetres(size, scope) {
+  const long = Math.max(size.w, size.h);
+  const short = Math.min(size.w, size.h);
+  if (long >= scope.minArtLongSideMm) return null;
+  if (long * 10 < scope.minArtLongSideMm) return null;
+  if (long * 10 > scope.maxArtLongSideMm || short * 10 > scope.maxArtShortSideMm) return null;
+  return { w: size.w * 10, h: size.h * 10 };
 }
 
 
@@ -894,6 +999,7 @@ const computeCropRect = cropRect;
 
 
 
+
 const TAG = 'frame-configurator';
 const SCREENS = ['screen-router', 'screen-config', 'screen-consult', 'screen-workshop'];
 let shownScreen = null;
@@ -951,9 +1057,12 @@ function freshState() {
     file: null,
     pixels: null,          // { width, height }
     imageUrl: null,
-    sizeId: null,
+    // The size the customer typed, in whole millimetres. A4 to start, so there
+    // is a price and a preview before they have typed anything.
     artWidthMm: 210,
     artHeightMm: 297,
+    sizeTyped: false,      // typed or turned by the customer, so a photo mustn't turn it back
+    sizeProblem: null,     // what is wrong with what's in the size boxes, while it isn't a size
     mouldingCode: null,
     matStyle: 'single',
     mat1Code: null,
@@ -1067,7 +1176,9 @@ function mountConfigurator(host, root) {
     if (!session?.lane || state.lane) return false;
     const sameOrder = (copy) => Boolean(copy?.orderId) && copy.orderId === session.orderId;
     if (sameOrder(previous)) {
-      Object.assign(state, previous, { submitting: false });
+      // The size boxes are new and will show the last good size, so drop any
+      // complaint about what was half-typed in the old ones.
+      Object.assign(state, previous, { submitting: false, sizeProblem: null });
     } else {
       const stored = loadSession(store);
       Object.assign(state, unpackSession(sameOrder(stored) ? stored : session, freshState()));
@@ -1459,10 +1570,10 @@ function mountConfigurator(host, root) {
 
     state.pixels = await readPixelDimensions(state.imageUrl);
     resetCrop();
-    // A landscape photo should turn the frame landscape. Without this the frame
-    // keeps whatever orientation the default size had, and the size grid's DPI
-    // (computed for the photo's orientation) disagrees with the live warning.
-    applySizeOrientation();
+    // A landscape photo should turn the frame landscape, or the A4 we start on
+    // crops a portrait strip out of it. Only while the size is still ours: once
+    // the customer has typed or turned it, which way round it goes is theirs.
+    if (!state.sizeTyped) setSize(orientToPhoto(currentSize(), state.pixels));
 
     showFileDetails(file);
     renderAll();
@@ -1613,17 +1724,71 @@ function mountConfigurator(host, root) {
     renderQuote();
   }
 
+  /*
+   * Ian: the sizes on offer were only ever sample data to show prices. The
+   * point is that customers type their own width and height and see what it
+   * costs, and how it looks, as they type. The standard sizes stay underneath
+   * as shortcuts that fill the boxes in, nothing more.
+   */
+
+  function currentSize() {
+    return { w: state.artWidthMm, h: state.artHeightMm };
+  }
+
+  /** A good size: everything prices and draws from this. */
+  function setSize(size) {
+    state.artWidthMm = size.w;
+    state.artHeightMm = size.h;
+    state.sizeProblem = null;
+  }
+
+  /** True while the customer has the cursor in one of the size boxes. */
+  function typingSize() {
+    const id = root.activeElement?.id;
+    return id === 'size-w' || id === 'size-h';
+  }
+
+  const SIZE_PROBLEM = 'Type the width and the height in millimetres, using numbers only — for example 297 and 420.';
+
   function renderSizes() {
     const paper = rates.printing.find((p) => p.code === state.printPaperCode);
     const minDpi = paper?.minDpi ?? 150;
     const px = state.pixels;
+    const size = currentSize();
+    const typing = typingSize();
 
-    $('size-note').textContent = state.printedByUs
-      ? (px
-          ? `Your photo is ${px.width} x ${px.height} pixels. Sizes it can't carry are greyed out — cropping in tighter will reduce what it can carry.`
-          : "Upload a photo first and we'll show you which sizes it can carry.")
-      : 'Measure the piece itself, not the frame you had in mind. Any size here is fine — '
-        + 'we work to your measurements, not to the photo.';
+    // The boxes show the size, except the one being typed in, and except when
+    // what was typed isn't a size yet: that stays as it is, so it can be fixed.
+    if (!state.sizeProblem) {
+      for (const [id, mm] of [['size-w', size.w], ['size-h', size.h]]) {
+        if (root.activeElement !== $(id)) $(id).value = String(mm);
+      }
+    }
+
+    // A complaint waits until they have left the boxes: nobody needs telling
+    // off for a half-typed number.
+    const problem = state.sizeProblem && !typing ? state.sizeProblem : null;
+    $('size-error').textContent = problem ?? '';
+    $('size-error').hidden = !problem;
+    for (const id of ['size-w', 'size-h']) {
+      const bad = Boolean(problem) && parseMm($(id).value) === null;
+      $(id).closest('.size-box').classList.toggle('is-bad', bad);
+      $(id).setAttribute('aria-invalid', String(bad));
+    }
+
+    const cm = !state.sizeProblem && !typing ? likelyCentimetres(size, rates.scope) : null;
+    $('size-hint').hidden = !cm;
+    if (cm) {
+      $('size-hint-text').textContent = `${size.w} x ${size.h} mm is very small. Did you measure in centimetres?`;
+      $('btn-size-cm').textContent = `Use ${cm.w} x ${cm.h} mm`;
+    }
+
+    // When we print, the photo is the artwork: offer its own shape, so none of
+    // it is cropped away.
+    const photoShape = state.printedByUs && px && !state.sizeProblem ? matchPhotoShape(size, px) : null;
+    const showMatch = Boolean(photoShape) && (photoShape.w !== size.w || photoShape.h !== size.h);
+    $('btn-size-match').hidden = !showMatch;
+    if (showMatch) $('btn-size-match').textContent = `Match my photo's shape: ${photoShape.w} x ${photoShape.h} mm`;
 
     const sizes = rates.printSizes.filter((s) => {
       const long = Math.max(s.widthMm, s.heightMm);
@@ -1631,51 +1796,107 @@ function mountConfigurator(host, root) {
       return long <= rates.scope.maxArtLongSideMm && short <= rates.scope.maxArtShortSideMm;
     });
 
+    let anyBlocked = false;
     $('size-options').innerHTML = sizes.map((s) => {
       // Best case for this size: the largest crop of the right shape, un-zoomed.
       // The live warning on the quote reflects the crop actually chosen.
-      const dim = orientedSize(s);
+      const dim = standardSize(s);
       const usable = px ? coverCrop(px, dim.w / dim.h) : null;
       const dpi = usable ? effectiveDpi({ width: usable.w, height: usable.h }, dim.w, dim.h) : null;
       const blocked = state.printedByUs && dpi !== null && dpi < minDpi * 0.75;
       const marginal = state.printedByUs && dpi !== null && dpi < minDpi && !blocked;
-      const meta = dpi === null ? `${s.widthMm} x ${s.heightMm} mm`
-        : blocked ? `too soft — ${Math.round(dpi)} DPI`
-        : marginal ? `${Math.round(dpi)} DPI — acceptable`
-        : `${s.widthMm} x ${s.heightMm} mm`;
-      return `<button class="opt" data-size="${esc(s.id)}" aria-pressed="${state.sizeId === s.id}" ${blocked ? 'disabled' : ''}>
-          <span class="opt-name">${esc(s.label)}</span>
-          <span class="opt-meta ${marginal ? 'opt-meta--warn' : ''}">${meta}</span>
-        </button>`;
+      if (blocked) anyBlocked = true;
+      const pressed = !state.sizeProblem && sameSize(dim, size);
+      const suffix = blocked ? ' · too soft' : marginal ? ` · ${Math.round(dpi)} DPI` : '';
+      return `<button type="button" class="size-chip${marginal ? ' size-chip--warn' : ''}" data-size="${esc(s.id)}"
+          aria-pressed="${pressed}" title="${esc(`${dim.w} x ${dim.h} mm`)}" ${blocked ? 'disabled' : ''}>${esc(s.label)}${suffix}</button>`;
     }).join('');
 
-    bind('#size-options .opt', 'size', (id) => {
-      state.sizeId = id;
-      applySizeOrientation();
+    bind('#size-options .size-chip', 'size', (id) => {
+      const s = rates.printSizes.find((x) => x.id === id);
+      if (s) setSize(standardSize(s));
     });
 
-    if (!state.sizeId && sizes.length) {
-      state.sizeId = (sizes.find((s) => s.id === 'a4') ?? sizes[0]).id;
-      applySizeOrientation();
-      renderSizes();
+    if (state.printedByUs) {
+      if (px) {
+        const limit = sharpLimit(px, size, minDpi);
+        $('size-note').textContent = `Type the size you'd like it printed. Your photo is ${px.width} x ${px.height} pixels: `
+          + `at this shape it prints sharply up to about ${limit.w} x ${limit.h} mm, less if you crop in tighter.`
+          + (anyBlocked ? ' Standard sizes it can\'t carry are greyed out.' : '');
+      } else if (state.file || state.fileMeta) {
+        $('size-note').textContent = "Type the size you'd like it printed, in millimetres. We'll check your photo can carry it before we print.";
+      } else {
+        $('size-note').textContent = "Type the size you'd like it printed, in millimetres. Add your photo and we'll tell you how big it can go.";
+      }
+    } else {
+      $('size-note').textContent = 'Measure the piece itself, not the frame you had in mind, and type its width and height '
+        + 'in millimetres. We work to your measurements, not to the photo.';
     }
   }
 
-  /** Re-derive the art dimensions from the selected size and the photo's orientation. */
-  function applySizeOrientation() {
-    const s = rates?.printSizes.find((x) => x.id === state.sizeId);
-    if (!s) return;
-    const dim = orientedSize(s);
-    state.artWidthMm = dim.w;
-    state.artHeightMm = dim.h;
-  }
-
-  /** Print sizes are listed portrait; turn them to match the source image. */
-  function orientedSize(s) {
-    const portrait = !state.pixels || state.pixels.height >= state.pixels.width;
+  /**
+   * A standard size, turned the way the customer's size already is: the
+   * shortcut changes how big, never which way round. A square size says
+   * nothing about that, so then it follows the photo, portrait without one.
+   */
+  function standardSize(s) {
     const long = Math.max(s.widthMm, s.heightMm);
     const short = Math.min(s.widthMm, s.heightMm);
+    const portrait = state.artWidthMm !== state.artHeightMm
+      ? state.artHeightMm > state.artWidthMm
+      : !state.pixels || state.pixels.height >= state.pixels.width;
     return portrait ? { w: short, h: long } : { w: long, h: short };
+  }
+
+  function wireSize() {
+    const readBoxes = () => {
+      state.sizeTyped = true;
+      const size = parseSize($('size-w').value, $('size-h').value);
+      if (size) setSize(size);
+      else state.sizeProblem = SIZE_PROBLEM;
+      renderAll();
+    };
+
+    for (const id of ['size-w', 'size-h']) {
+      const box = $(id);
+      box.addEventListener('input', readBoxes);
+      box.addEventListener('blur', () => {
+        // Tidy what they typed into what we read it as: "29,7 cm" becomes 297.
+        const mm = parseMm(box.value);
+        if (mm !== null) box.value = String(mm);
+        // Once focus has landed, so going from one box to the other doesn't
+        // flash a complaint about the one they are about to fill in.
+        setTimeout(() => { if (rates && state.lane) renderSizes(); }, 0);
+      });
+      box.addEventListener('keydown', (e) => { if (e.key === 'Enter') box.blur(); });
+    }
+
+    $('btn-size-swap').addEventListener('click', () => {
+      state.sizeTyped = true;
+      if (state.sizeProblem) {
+        // Not a size yet, so turn what they typed, as they typed it.
+        const w = $('size-w').value;
+        $('size-w').value = $('size-h').value;
+        $('size-h').value = w;
+      } else {
+        setSize(rotated(currentSize()));
+      }
+      renderAll();
+    });
+
+    $('btn-size-cm').addEventListener('click', () => {
+      const cm = likelyCentimetres(currentSize(), rates.scope);
+      if (!cm) return;
+      setSize(cm);
+      renderAll();
+    });
+
+    $('btn-size-match').addEventListener('click', () => {
+      if (!state.pixels) return;
+      state.sizeTyped = true;
+      setSize(matchPhotoShape(currentSize(), state.pixels));
+      renderAll();
+    });
   }
 
   /**
@@ -1693,12 +1914,24 @@ function mountConfigurator(host, root) {
   }
 
   function renderMouldings() {
-    $('moulding-options').innerHTML = onlineOnly(rates.mouldings).map((m) => `
+    // With any size allowed, a big piece can outgrow a slim frame. Say so on
+    // the frame itself, so the customer can see which ones will take it
+    // instead of only finding out from the price panel.
+    const spec = buildSpec();
+    const tooLight = (m) => {
+      if (!m.maxLongSideMm) return false;
+      try { return geometry({ ...spec, mouldingCode: m.code }, rates).outerLongSideMm > m.maxLongSideMm; }
+      catch { return false; }
+    };
+    $('moulding-options').innerHTML = onlineOnly(rates.mouldings).map((m) => {
+      const light = tooLight(m);
+      return `
       <button class="opt" data-moulding="${esc(m.code)}" aria-pressed="${state.mouldingCode === m.code}">
         <span class="swatch" style="${swatchStyle(m)}"></span>
         <span class="opt-name">${esc(m.name)}</span>
-        <span class="opt-meta">${esc(m.faceWidthMm)}mm wide</span>
-      </button>`).join('');
+        <span class="opt-meta${light ? ' opt-meta--warn' : ''}">${light ? 'Too light for this size' : `${esc(m.faceWidthMm)}mm wide`}</span>
+      </button>`;
+    }).join('');
     bind('#moulding-options .opt', 'moulding', (code) => { state.mouldingCode = code; });
   }
 
@@ -2033,15 +2266,17 @@ function mountConfigurator(host, root) {
 
   function renderQuote() {
     if (!rates) return;
-    const q = priceQuote(buildSpec(), rates);
+    // Half-typed is not a size: no price for it, and not the last size's either.
+    const typed = !state.sizeProblem;
+    const q = typed ? priceQuote(buildSpec(), rates) : { ok: false, errors: [] };
     const alerts = $('alerts');
     const cta = $('btn-request');
 
     if (!q.ok) {
       const consult = q.errors.some((e) => e.routeToConsultation);
       $('quote-amount').textContent = '—';
-      $('quote-label').textContent = 'No online price';
-      $('quote-sub').textContent = '';
+      $('quote-label').textContent = typed ? 'No online price' : 'Your price';
+      $('quote-sub').textContent = typed ? '' : 'Type your width and height to see it.';
       $('breakdown').hidden = true;
       $('btn-breakdown').hidden = true;
       $('btn-breakdown').textContent = 'See the breakdown';
@@ -2049,7 +2284,8 @@ function mountConfigurator(host, root) {
       // can change, so the button waits for them rather than sending a dud request.
       cta.dataset.action = consult ? 'consult' : 'none';
       cta.disabled = !consult;
-      cta.textContent = consult ? 'Book a consultation instead' : 'Adjust your choices to get a price';
+      cta.textContent = consult ? 'Book a consultation instead'
+        : typed ? 'Adjust your choices to get a price' : 'Type your size to get a price';
       $('btn-pay').hidden = true;
       alerts.innerHTML = q.errors.map((e) => `<div class="alert alert--err">${esc(e.message)}</div>`).join('');
       return;
@@ -2233,6 +2469,7 @@ function mountConfigurator(host, root) {
    * checkout. Both carry the same detail; only the event name differs.
    */
   async function sendRequest(eventName) {
+    if (state.sizeProblem) return;   // the button is off too; this is belt and braces
     const spec = buildSpec();
     const q = priceQuote(spec, rates);
     if (!q.ok || state.submitting) return;
@@ -2296,6 +2533,7 @@ function mountConfigurator(host, root) {
   /* ---------------------------------------------------------------- */
 
   wireUpload();
+  wireSize();
   wireControls();
   wireCrop();
   watchLayout();
@@ -2310,5 +2548,5 @@ if (!customElements.get(TAG)) customElements.define(TAG, FrameConfigurator);
 
 })();
 
-window.FRAME_CONFIGURATOR_BUILD = "2026-11-20T17:40:15Z";
-console.info('[frame-configurator] build 2026-11-20T17:40:15Z, rate card 2026-10-06');
+window.FRAME_CONFIGURATOR_BUILD = "2026-12-22T08:43:33Z";
+console.info('[frame-configurator] build 2026-12-22T08:43:33Z, rate card 2026-10-06');
